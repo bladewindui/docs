@@ -17,7 +17,8 @@ set('repository', 'git@github.com:mkocansey/bladewind-docs.git');
 set('branch', 'main');
 
 set('keep_releases', 3);
-set('node_path', '/home/mkocansey/.nvm/versions/node/v22.23.1/bin');
+// Node comes from nvm on the server; the default alias points at Node 22.
+set('node_path', '/home/mkocansey/.nvm/versions/node/'.'$(ls /home/mkocansey/.nvm/versions/node | sort -V | tail -1)'.'/bin');
 
 set('composer_options', implode(' ', [
     '--no-dev',
@@ -51,10 +52,10 @@ set('writable_use_sudo', true);
 */
 
 host('production')
-    ->setHostname('bladewindui.com')
+    ->setHostname('165.22.151.186') // shared web droplet
     ->setRemoteUser('mkocansey')
     ->set('branch', 'main')
-    ->setDeployPath('/var/www/html/{{application}}')
+    ->setDeployPath('/var/www/bladewindui')
     ->setLabels([
         'stage' => 'production',
     ]);
@@ -83,7 +84,7 @@ set('node_version', '20');
 desc('Install frontend dependencies and build production assets');
 task('deploy:assets', function (): void {
     within('{{release_path}}', function (): void {
-        $nodePath = '/home/mkocansey/.nvm/versions/node/v22.23.1/bin';
+        $nodePath = get('node_path');
 
         run("export PATH={$nodePath}:\$PATH && node --version");
         run("export PATH={$nodePath}:\$PATH && npm --version");
@@ -124,7 +125,7 @@ task('deploy:verify', function (): void {
 // under CI, where there is no TTY to answer it.
 desc('Reload PHP-FPM');
 task('php-fpm:reload', function (): void {
-    run('sudo /usr/sbin/service php8.4-fpm reload');
+    run('sudo /usr/sbin/service php8.5-fpm reload');
 });
 
 /*
